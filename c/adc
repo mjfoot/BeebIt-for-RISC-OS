@@ -22,6 +22,10 @@
 /*analog to digital converter*/
 
 #ifdef __RISCOS__
+#ifndef Joystick_Read
+#define Joystick_Read 0x043F40
+#endif
+
 extern _kernel_swi_regs regs;
 #endif
 
@@ -137,6 +141,206 @@ HOSTMAP* adcpoll(HOSTMAP* htop)
         break;
     }
   }
+  else if (beebit_joystickemulation == JOYSTICK_SINGLE_JOYSTICK)
+  {
+    regs.r[0] = (beebit_joystickreadcode<<8) | 0;
+    nvalue = 0;
+    if (_kernel_swi(Joystick_Read,&regs,&regs) == NULL)
+    {
+      if (beebit_joystickreadcode == 0)
+      {
+        beebit_button1 = (regs.r[0]>>16)&1;
+        beebit_button2 = (regs.r[0]>>17)&1;
+        switch (htop[-1].A_adc.status & 3)
+        {
+          case 0:
+            /*master left/right*/
+            nvalue = (0x8000 - regs.r[0]) & 0xFF00;
+            break;
+          case 1:
+            /*master up/down*/
+            nvalue = (0x8000 + (regs.r[0]<<8)) & 0xFF00;
+            break;
+          case 2:
+            /*secondary left/right*/
+            nvalue = adc_floating_value;
+            break;
+          case 3:
+            /*secondary up/down*/
+            nvalue = adc_floating_value;
+            break;
+          default:
+            break;
+        }
+      }
+      else
+      {
+        beebit_button1 = (regs.r[1])&1;
+        beebit_button2 = (regs.r[1]>>1)&1;
+        switch (htop[-1].A_adc.status & 3)
+        {
+          case 0:
+            /*master left/right*/
+            nvalue = (0xFFFF - (regs.r[0]>>16)) & 0xFFFF;
+            break;
+          case 1:
+            /*master up/down*/
+            nvalue = regs.r[0] & 0xFFFF;
+            break;
+          case 2:
+            /*secondary left/right*/
+            nvalue = adc_floating_value;
+            break;
+          case 3:
+            /*secondary up/down*/
+            nvalue = adc_floating_value;
+            break;
+          default:
+            break;
+        }
+      }
+    }
+    else
+    {
+      beebit_button1 = 0;
+      beebit_button2 = 0;
+      switch (htop[-1].A_adc.status & 3)
+      {
+        case 0:
+          /*master left/right*/
+          nvalue = adc_floating_value;
+          break;
+        case 1:
+          /*master up/down*/
+          nvalue = adc_floating_value;
+          break;
+        case 2:
+          /*secondary left/right*/
+          nvalue = adc_floating_value;
+          break;
+        case 3:
+          /*secondary up/down*/
+          nvalue = adc_floating_value;
+          break;
+        default:
+          break;
+      }
+    }
+  }
+  else if (beebit_joystickemulation == JOYSTICK_DUAL_JOYSTICK)
+  {
+    regs.r[0] = (beebit_joystickreadcode<<8) | 0;
+    nvalue = 0;
+    if (_kernel_swi(Joystick_Read,&regs,&regs) == NULL)
+    {
+      if (beebit_joystickreadcode == 0)
+      {
+        beebit_button1 = (regs.r[0]>>16)&1;
+        switch (htop[-1].A_adc.status & 3)
+        {
+          case 0:
+            /*master left/right*/
+            nvalue = (0x8000 - regs.r[0]) & 0xFF00;
+            break;
+          case 1:
+            /*master up/down*/
+            nvalue = (0x8000 + (regs.r[0]<<8)) & 0xFF00;
+            break;
+          default:
+            break;
+        }
+      }
+      else
+      {
+        beebit_button1 = (regs.r[1])&1;
+        switch (htop[-1].A_adc.status & 3)
+        {
+          case 0:
+            /*master left/right*/
+            nvalue = (0xFFFF - (regs.r[0]>>16)) & 0xFFFF;
+            break;
+          case 1:
+            /*master up/down*/
+            nvalue = regs.r[0] & 0xFFFF;
+            break;
+          default:
+            break;
+        }
+      }
+    }
+    else
+    {
+      beebit_button1 = 0;
+      switch (htop[-1].A_adc.status & 3)
+      {
+        case 0:
+          /*master left/right*/
+          nvalue = adc_floating_value;
+          break;
+        case 1:
+          /*master up/down*/
+          nvalue = adc_floating_value;
+          break;
+        default:
+          break;
+      }
+    }
+    regs.r[0] = (beebit_joystickreadcode<<8) | 1;
+    if (_kernel_swi(Joystick_Read,&regs,&regs) == NULL)
+    {
+      if (beebit_joystickreadcode == 0)
+      {
+        beebit_button2 = (regs.r[0]>>16)&1;
+        switch (htop[-1].A_adc.status & 3)
+        {
+          case 2:
+            /*secondary left/right*/
+            nvalue = (0x8000 - regs.r[0]) & 0xFF00;
+            break;
+          case 3:
+            /*secondary up/down*/
+            nvalue = (0x8000 + (regs.r[0]<<8)) & 0xFF00;
+            break;
+          default:
+            break;
+        }
+      }
+      else
+      {
+        beebit_button2 = (regs.r[1]>>1)&1;
+        switch (htop[-1].A_adc.status & 3)
+        {
+          case 2:
+            /*secondary left/right*/
+            nvalue = (0xFFFF - (regs.r[0]>>16)) & 0xFFFF;
+            break;
+          case 3:
+            /*secondary up/down*/
+            nvalue = regs.r[0] & 0xFFFF;
+            break;
+          default:
+            break;
+        }
+      }
+    }
+    else
+    {
+      beebit_button2 = 0;
+      switch (htop[-1].A_adc.status & 3)
+      {
+        case 2:
+          /*secondary left/right*/
+          nvalue = adc_floating_value;
+          break;
+        case 3:
+          /*secondary up/down*/
+          nvalue = adc_floating_value;
+          break;
+        default:
+          break;
+      }
+    }
+  }
   else
 #endif
     nvalue = adc_floating_value;
@@ -146,7 +350,7 @@ HOSTMAP* adcpoll(HOSTMAP* htop)
   htop[-1].A_adc.highbyte = (nvalue>>8);
   htop[-1].A_adc.lowbyte = (nvalue & 0xF0);
 
-  if (beebit_mouseemulation == MOUSE_JOYSTICK)
+  if (beebit_joystickemulation != JOYSTICK_OFF || beebit_mouseemulation == MOUSE_JOYSTICK)
   {
     if (beebit_button1)
       htop[-1].A_sysvia.portb &= 0xEF;
