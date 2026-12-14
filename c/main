@@ -15,7 +15,7 @@
 /* DEFINES */
 
 #define APP_NAME "BeebIt"
-#define APP_VERSION "0.79"
+#define APP_VERSION "0.81"
 
 #define Wimp_GetMenuState 0x0400F4
 
@@ -33,21 +33,14 @@
 #define ROM_PATH_EDIT 12
 #define CPU_SPEED_EDIT 14
 #define CPU_SPEED_MENU 15
-#define SCREEN_UPDATE_EDIT 17
-#define SCREEN_UPDATE_MENU 18
-#define FRAME_RATE_EDIT 20
-#define FRAME_RATE_MENU 21
-#define KEYBOARD_LAYOUT_EDIT 23
-#define KEYBOARD_LAYOUT_MENU 24
-/*#define KEYBOARD_LAYOUT_EDIT 41*/
+#define FRAME_RATE_EDIT 17
+#define FRAME_RATE_MENU 18
+#define KEYBOARD_LAYOUT_EDIT 20
+#define KEYBOARD_LAYOUT_MENU 21
+#define JOYSTICK_EMULATION_EDIT 23
+#define JOYSTICK_EMULATION_MENU 24
 #define MOUSE_EMULATION_EDIT 26
 #define MOUSE_EMULATION_MENU 27
-#define DISPLAY_MODE_EDIT 45
-#define DISPLAY_MODE_MENU 46
-#define DISPLAY_ZOOM_EDIT 48
-#define DISPLAY_ZOOM_MENU 49
-#define PALETTE_EDIT 51
-#define PALETTE_MENU 52
 #define OPTION_SOUND 28
 #define OPTION_CURSOR 29
 #define OPTION_FASTTAPE 30
@@ -62,6 +55,17 @@
 #define CONFIG_DRIVES_SET 15
 #define CONFIG_DRIVES_CANCEL 13
 #define CONFIG_DRIVES_SAVE 14
+#define CONFIG_DISPLAY_MODE_EDIT 3
+#define CONFIG_DISPLAY_MODE_MENU 4
+#define CONFIG_DISPLAY_ZOOM_EDIT 6
+#define CONFIG_DISPLAY_ZOOM_MENU 7
+#define CONFIG_DISPLAY_SCREEN_UPDATE_EDIT 9
+#define CONFIG_DISPLAY_SCREEN_UPDATE_MENU 10
+#define CONFIG_DISPLAY_PALETTE_EDIT 12
+#define CONFIG_DISPLAY_PALETTE_MENU 13
+#define CONFIG_DISPLAY_SET 16
+#define CONFIG_DISPLAY_CANCEL 14
+#define CONFIG_DISPLAY_SAVE 15
 
 /*string constants*/
 #define TEXT_2_MHZ "2 MHz"
@@ -104,17 +108,18 @@ _kernel_swi_regs regs;
 int lquit;
 int nmask,wimp_version,ntask,nicon;
 int hmessages; /*message file*/
-int hinfo, hconfigdrives, hconfigroms, hoptions, hsaveas; /*window handles*/
+int hinfo, hconfigdisplay, hconfigdrives, hconfigroms, hoptions, hsaveas; /*window handles*/
 int nwimpmode;
 int zoomnumbercount;
 char csprite[0x10],ctext[0x10];
 char b[256],cusermessages[0x08],cresetmenu[128],cmainmenu[256];
-char cconfigmenu[128], ckeymapmenu[2048], cmousemenu[128];
+char cconfigmenu[128], ckeymapmenu[2048], cjoystickmenu[128],cmousemenu[128];
 char cspeedmenu[128], cscreenmenu[128], cframemenu[128];
 char cmachinemenu[128];
 char cpalettemenu[256];
 char *cdisplaymenu,*czoommenu;
-char cscreentitle[16],ckeymaptitle[16],cmousetitle[16];
+char cscreentitle[16],ckeymaptitle[16],cjoysticktitle[24],cmousetitle[16];
+char cjoystickitem1[16],cjoystickitem2[16],cjoystickitem3[16];
 char cscreenitem1[16],cscreenitem2[16];
 /*char cwimpmodeblock[24];*/
 /*char cmachinecompact[16];*/
@@ -878,6 +883,28 @@ int helprequest(int hwindow, int hicon, char *cbuffer)
         nlen = messagefilelookupb(hmessages, cbuffer, "ConfigTape");
     }
   }
+  else if (hwindow == hconfigdisplay)
+  {
+    switch (hicon)
+    {
+      case CONFIG_DISPLAY_MODE_EDIT:
+      case CONFIG_DISPLAY_MODE_MENU:
+        nlen = messagefilelookupb(hmessages, cbuffer, "ConfigDisplayMode");
+        break;
+      case CONFIG_DISPLAY_ZOOM_EDIT:
+      case CONFIG_DISPLAY_ZOOM_MENU:
+        nlen = messagefilelookupb(hmessages, cbuffer, "ConfigDisplayZoom");
+        break;
+      case CONFIG_DISPLAY_SCREEN_UPDATE_EDIT:
+      case CONFIG_DISPLAY_SCREEN_UPDATE_MENU:
+        nlen = messagefilelookupb(hmessages, cbuffer, "ConfigDisplayScreenUpdate");
+        break;
+      case CONFIG_DISPLAY_PALETTE_EDIT:
+      case CONFIG_DISPLAY_PALETTE_MENU:
+        nlen = messagefilelookupb(hmessages, cbuffer, "ConfigDisplayPalette");
+        break;
+    }
+  }
   else if (hwindow == hoptions)
   {
     switch (hicon)
@@ -896,10 +923,6 @@ int helprequest(int hwindow, int hicon, char *cbuffer)
       case CPU_SPEED_MENU:
         nlen = messagefilelookupb(hmessages, cbuffer, "OptionsCPUSpeed");
         break;
-      case SCREEN_UPDATE_EDIT:
-      case SCREEN_UPDATE_MENU:
-        nlen = messagefilelookupb(hmessages, cbuffer, "OptionsScreenUpdate");
-        break;
       case FRAME_RATE_EDIT:
       case FRAME_RATE_MENU:
         nlen = messagefilelookupb(hmessages, cbuffer, "OptionsFPS");
@@ -908,21 +931,13 @@ int helprequest(int hwindow, int hicon, char *cbuffer)
       case KEYBOARD_LAYOUT_MENU:
         nlen = messagefilelookupb(hmessages, cbuffer, "OptionsKeyboard");
         break;
+      case JOYSTICK_EMULATION_EDIT:
+      case JOYSTICK_EMULATION_MENU:
+        nlen = messagefilelookupb(hmessages, cbuffer, "OptionsJoystick");
+        break;
       case MOUSE_EMULATION_EDIT:
       case MOUSE_EMULATION_MENU:
         nlen = messagefilelookupb(hmessages, cbuffer, "OptionsMouse");
-        break;
-      case DISPLAY_MODE_EDIT:
-      case DISPLAY_MODE_MENU:
-        nlen = messagefilelookupb(hmessages, cbuffer, "OptionsDisplayMode");
-        break;
-      case DISPLAY_ZOOM_EDIT:
-      case DISPLAY_ZOOM_MENU:
-        nlen = messagefilelookupb(hmessages, cbuffer, "OptionsDisplayZoom");
-        break;
-      case PALETTE_EDIT:
-      case PALETTE_MENU:
-        nlen = messagefilelookupb(hmessages, cbuffer, "OptionsPalette");
         break;
       case OPTION_SOUND:
         nlen = messagefilelookupb(hmessages, cbuffer, "OptionsSound");
@@ -1160,6 +1175,16 @@ void configsave(void)
     fputs(cname, hfile);
     fputs(beebit_keylayout, hfile);
     fputs("\n",hfile);
+    /*joystick emulation*/
+    strcpy(cname,"JoystickEmulation=");
+    fputs(cname, hfile);
+    if (beebit_joystickemulation == JOYSTICK_SINGLE_JOYSTICK)
+      fputs("Single Joystick", hfile);
+    else if (beebit_joystickemulation == JOYSTICK_DUAL_JOYSTICK)
+      fputs("Dual Joystick", hfile);
+    else
+      fputs("FALSE", hfile);
+    fputs("\n",hfile);
     /*mouse emulation*/
     strcpy(cname,"MouseEmulation=");
     fputs(cname, hfile);
@@ -1272,6 +1297,30 @@ void configsave(void)
   }
 }
 
+int findmouseemulationbyicon(char* cbuffer)
+{
+  if (strcmp(cbuffer,"Joystick") == 0)
+    return MOUSE_JOYSTICK;
+  else if (strcmp(cbuffer,"AMX Mouse") == 0)
+    return MOUSE_AMXMOUSE;
+  return MOUSE_OFF;
+}
+
+int getmouseemulationavailability(int joystickemulation)
+{
+  int n;
+
+  if (joystickemulation == JOYSTICK_SINGLE_JOYSTICK || joystickemulation == JOYSTICK_DUAL_JOYSTICK)
+  {
+    n = (1<<MOUSE_AMXMOUSE)|(1<<MOUSE_OFF);
+  }
+  else
+  {
+    n = (1<<MOUSE_AMXMOUSE)|(1<<MOUSE_JOYSTICK)|(1<<MOUSE_OFF);
+  }
+  return n;
+}
+
 int finddisplaymodebyicon(char* cbuffer)
 {
   int i;
@@ -1330,6 +1379,33 @@ int getdisplaymodezoomavailability(int displaymode)
   return n;
 }
 
+void updatemousemenuitems(int availability)
+{
+  char *citem;
+
+  citem = (cmousemenu+28);
+  *(citem) = 0;
+
+  if (availability & (1<<MOUSE_JOYSTICK))
+  {
+    citem = (citem+24);
+    *(citem) = 0;
+    setword(citem+4,-1);
+    setword(citem+8,0x7009011);
+    strcpy((citem+12),"Joystick");
+  }
+  if (availability & (1<<MOUSE_AMXMOUSE))
+  {
+    citem = (citem+24);
+    *(citem) = 0;
+    setword(citem+4,-1);
+    setword(citem+8,0x7009011);
+    strcpy((citem+12),"AMX Mouse");
+  }
+
+  *(citem) = 128;
+}
+
 void updatezoommenuitems(int availability)
 {
   char *citem;
@@ -1368,10 +1444,6 @@ void setoptions(int ntype)
     writeicon(hoptions,CPU_SPEED_EDIT,"Full speed",0,0);
   else
     writeicon(hoptions,CPU_SPEED_EDIT,TEXT_2_MHZ,0,0);
-  if (beebit_videospeed == VIDEO_FAST)
-    writeicon(hoptions,SCREEN_UPDATE_EDIT,"Interlaced",0,0);
-  else
-    writeicon(hoptions,SCREEN_UPDATE_EDIT,"Non-interlaced",0,0);
   if (beebit_framerate == VIDEO_50FPS)
     writeicon(hoptions,FRAME_RATE_EDIT,"50 fps",0,0);
   else if (beebit_framerate == VIDEO_25FPS)
@@ -1416,6 +1488,14 @@ void setoptions(int ntype)
   *(citem) = 128;
   *(ckeymapmenu+29) = 1; /*indirected menu title*/
 
+  /*joystick emulation*/
+  if (beebit_joystickemulation == JOYSTICK_OFF)
+    writeicon(hoptions,JOYSTICK_EMULATION_EDIT,"None",0,0);
+  else if (beebit_joystickemulation == JOYSTICK_SINGLE_JOYSTICK)
+    writeicon(hoptions,JOYSTICK_EMULATION_EDIT,"Single Joystick",0,0);
+  else if (beebit_joystickemulation == JOYSTICK_DUAL_JOYSTICK)
+    writeicon(hoptions,JOYSTICK_EMULATION_EDIT,"Dual Joystick",0,0);
+
   /*mouse emulation*/
   if (beebit_mouseemulation == MOUSE_OFF)
     writeicon(hoptions,MOUSE_EMULATION_EDIT,"None",0,0);
@@ -1423,38 +1503,7 @@ void setoptions(int ntype)
     writeicon(hoptions,MOUSE_EMULATION_EDIT,"Joystick",0,0);
   else if (beebit_mouseemulation == MOUSE_AMXMOUSE)
     writeicon(hoptions,MOUSE_EMULATION_EDIT,"AMX Mouse",0,0);
-
-  /*display mode*/
-  i = beebit_displaymode - DISPLAY_MODE_FIRST_IN_TABLE;
-  if (beebit_displaymode == DISPLAY_MODE_LOW)
-    writeicon(hoptions,DISPLAY_MODE_EDIT,"Low",0,0);
-  else if (beebit_displaymode == DISPLAY_MODE_MEDIUM)
-    writeicon(hoptions,DISPLAY_MODE_EDIT,"Medium",0,0);
-  else if (beebit_displaymode == DISPLAY_MODE_HIGH)
-    writeicon(hoptions,DISPLAY_MODE_EDIT,"High",0,0);
-  else if (i>=0 && i<screenmoderecordcount)
-    writeicon(hoptions,DISPLAY_MODE_EDIT,screenmodeicons[i],0,0);
-  else
-    writeicon(hoptions,DISPLAY_MODE_EDIT,"Auto",0,0);
-  updatezoommenuitems(getdisplaymodezoomavailability(beebit_displaymode));
-
-
-  /*display zoom*/
-  i = beebit_displayzoom - DISPLAY_ZOOM_FIRST_IN_TABLE;
-  if (i>=0 && i<zoomnumbercount && displayzoomicons[i])
-    writeicon(hoptions,DISPLAY_ZOOM_EDIT,displayzoomicons[i],0,0);
-  else
-    writeicon(hoptions,DISPLAY_ZOOM_EDIT,"Auto",0,0);
-
-  /*palette*/
-  if (beebit_palette == PALETTE_COLOUR)
-    writeicon(hoptions,PALETTE_EDIT,"Colour",0,0);
-  else if (beebit_palette == PALETTE_GREY)
-    writeicon(hoptions,PALETTE_EDIT,"Grey",0,0);
-  else if (beebit_palette == PALETTE_GREEN)
-    writeicon(hoptions,PALETTE_EDIT,"Green",0,0);
-  else
-    writeicon(hoptions,PALETTE_EDIT,"RGB",0,0);
+  updatemousemenuitems(getmouseemulationavailability(beebit_joystickemulation));
 
   setbutton(hoptions,OPTION_SOUND,beebit_sound);
   setbutton(hoptions,OPTION_CURSOR,beebit_cursor);
@@ -1528,6 +1577,47 @@ void updateconfigdriveswindow(void)
   }
 }
 
+void updateconfigdisplaywindow(void)
+{
+  int i;
+  /*display mode*/
+  i = beebit_displaymode - DISPLAY_MODE_FIRST_IN_TABLE;
+  if (beebit_displaymode == DISPLAY_MODE_LOW)
+    writeicon(hconfigdisplay,CONFIG_DISPLAY_MODE_EDIT,"Low",0,0);
+  else if (beebit_displaymode == DISPLAY_MODE_MEDIUM)
+    writeicon(hconfigdisplay,CONFIG_DISPLAY_MODE_EDIT,"Medium",0,0);
+  else if (beebit_displaymode == DISPLAY_MODE_HIGH)
+    writeicon(hconfigdisplay,CONFIG_DISPLAY_MODE_EDIT,"High",0,0);
+  else if (i>=0 && i<screenmoderecordcount)
+    writeicon(hconfigdisplay,CONFIG_DISPLAY_MODE_EDIT,screenmodeicons[i],0,0);
+  else
+    writeicon(hconfigdisplay,CONFIG_DISPLAY_MODE_EDIT,"Auto",0,0);
+  updatezoommenuitems(getdisplaymodezoomavailability(beebit_displaymode));
+
+  /*display zoom*/
+  i = beebit_displayzoom - DISPLAY_ZOOM_FIRST_IN_TABLE;
+  if (i>=0 && i<zoomnumbercount && displayzoomicons[i])
+    writeicon(hconfigdisplay,CONFIG_DISPLAY_ZOOM_EDIT,displayzoomicons[i],0,0);
+  else
+    writeicon(hconfigdisplay,CONFIG_DISPLAY_ZOOM_EDIT,"Auto",0,0);
+
+  /*screen update*/
+  if (beebit_videospeed == VIDEO_FAST)
+    writeicon(hconfigdisplay,CONFIG_DISPLAY_SCREEN_UPDATE_EDIT,"Interlaced",0,0);
+  else
+    writeicon(hconfigdisplay,CONFIG_DISPLAY_SCREEN_UPDATE_EDIT,"Non-interlaced",0,0);
+
+  /*palette*/
+  if (beebit_palette == PALETTE_COLOUR)
+    writeicon(hconfigdisplay,CONFIG_DISPLAY_PALETTE_EDIT,"Colour",0,0);
+  else if (beebit_palette == PALETTE_GREY)
+    writeicon(hconfigdisplay,CONFIG_DISPLAY_PALETTE_EDIT,"Grey",0,0);
+  else if (beebit_palette == PALETTE_GREEN)
+    writeicon(hconfigdisplay,CONFIG_DISPLAY_PALETTE_EDIT,"Green",0,0);
+  else
+    writeicon(hconfigdisplay,CONFIG_DISPLAY_PALETTE_EDIT,"RGB",0,0);
+}
+
 void openconfigromswindow(void)
 {
   setword(b,hconfigroms);
@@ -1540,6 +1630,15 @@ void openconfigromswindow(void)
 void openconfigdriveswindow(void)
 {
   setword(b,hconfigdrives);
+  regs.r[0] = 0;
+  regs.r[1] = (int)b;
+  _kernel_swi(Wimp_GetWindowState,&regs,&regs);
+  _kernel_swi(Wimp_OpenWindow,&regs,&regs);
+}
+
+void openconfigdisplaywindow(void)
+{
+  setword(b,hconfigdisplay);
   regs.r[0] = 0;
   regs.r[1] = (int)b;
   _kernel_swi(Wimp_GetWindowState,&regs,&regs);
@@ -1728,6 +1827,11 @@ void select(void)
             updateconfigdriveswindow();
             openconfigdriveswindow();
             break;
+          case 2:
+            /*display*/
+            updateconfigdisplaywindow();
+            openconfigdisplaywindow();
+            break;
         }
         break;
       case 2:
@@ -1814,12 +1918,6 @@ void select(void)
   {
     writeicon(hoptions,CPU_SPEED_EDIT,cspeedmenu+40+(nmain*24),0,0);
   }
-  else if (ncurmenu == (int)cscreenmenu)
-  {
-    nchar = (char *)(cscreenmenu+40+(nmain*24));
-    n = getword(nchar);
-    writeicon(hoptions,SCREEN_UPDATE_EDIT,(char *)n,0,0);
-  }
   else if (ncurmenu == (int)cframemenu)
   {
     writeicon(hoptions,FRAME_RATE_EDIT,cframemenu+40+(nmain*24),0,0);
@@ -1827,6 +1925,20 @@ void select(void)
   else if (ncurmenu == (int)ckeymapmenu)
   {
     writeicon(hoptions,KEYBOARD_LAYOUT_EDIT,ckeymapmenu+40+(nmain*24),0,0);
+  }
+  else if (ncurmenu == (int)cjoystickmenu)
+  {
+    nchar = (char *)getword(cjoystickmenu+40+(nmain*24));
+    writeicon(hoptions,JOYSTICK_EMULATION_EDIT,nchar,0,0);
+
+    n = getmouseemulationavailability(nmain);
+    nchar = readicon(hoptions,MOUSE_EMULATION_EDIT);
+
+    j = findmouseemulationbyicon(nchar);
+
+    if (!(n & (1<<j)))
+      writeicon(hoptions,MOUSE_EMULATION_EDIT,"None",0,0);
+    updatemousemenuitems(n);
   }
   else if (ncurmenu == (int)cmousemenu)
   {
@@ -1842,11 +1954,11 @@ void select(void)
     {
       nchar = cdisplaymenu+40+(nmain*24);
     }
-    writeicon(hoptions,DISPLAY_MODE_EDIT,nchar,0,0);
+    writeicon(hconfigdisplay,CONFIG_DISPLAY_MODE_EDIT,nchar,0,0);
 
     i = finddisplaymodebyicon(nchar);
     n = getdisplaymodezoomavailability(i);
-    nchar = readicon(hoptions,DISPLAY_ZOOM_EDIT);
+    nchar = readicon(hconfigdisplay,CONFIG_DISPLAY_ZOOM_EDIT);
 
     for (j=0; j<zoomnumbercount; j++)
     {
@@ -1858,12 +1970,17 @@ void select(void)
     }
 
     if (j==zoomnumbercount || !(n & (1<<j)))
-      writeicon(hoptions,DISPLAY_ZOOM_EDIT,"Auto",0,0);
+      writeicon(hconfigdisplay,CONFIG_DISPLAY_ZOOM_EDIT,"Auto",0,0);
     updatezoommenuitems(n);
   }
   else if (ncurmenu == (int)czoommenu)
   {
-    writeicon(hoptions,DISPLAY_ZOOM_EDIT,czoommenu+40+(nmain*24),0,0);
+    writeicon(hconfigdisplay,CONFIG_DISPLAY_ZOOM_EDIT,czoommenu+40+(nmain*24),0,0);
+  }
+  else if (ncurmenu == (int)cscreenmenu)
+  {
+    nchar = (char *)getword(cscreenmenu+40+(nmain*24));
+    writeicon(hconfigdisplay,CONFIG_DISPLAY_SCREEN_UPDATE_EDIT,nchar,0,0);
   }
   else if (ncurmenu == (int)cpalettemenu)
   {
@@ -1875,7 +1992,7 @@ void select(void)
     {
       nchar = cpalettemenu+40+(nmain*24);
     }
-    writeicon(hoptions,PALETTE_EDIT,nchar,0,0);
+    writeicon(hconfigdisplay,CONFIG_DISPLAY_PALETTE_EDIT,nchar,0,0);
   }
 }
 
@@ -2017,6 +2134,105 @@ void button(void)
         break;
     }
   }
+  else if (nwindow == hconfigdisplay)
+  {
+    switch (nicon)
+    {
+      case CONFIG_DISPLAY_MODE_MENU:
+        /*display mode*/
+        /*96+(menuitems*44)*/
+        regs.r[1] = (int)cdisplaymenu;
+        regs.r[2] = nmousex-64;
+        regs.r[3] = nmousey;
+        _kernel_swi(Wimp_CreateMenu,&regs,&regs);
+        ncurmenu = regs.r[1];
+        break;
+      case CONFIG_DISPLAY_ZOOM_MENU:
+        /*display zoom*/
+        /*96+(menuitems*44)*/
+        regs.r[1] = (int)czoommenu;
+        regs.r[2] = nmousex-64;
+        regs.r[3] = nmousey;
+        _kernel_swi(Wimp_CreateMenu,&regs,&regs);
+        ncurmenu = regs.r[1];
+        break;
+      case CONFIG_DISPLAY_SCREEN_UPDATE_MENU:
+        /*video speed*/
+        /*96+(menuitems*44)*/
+        regs.r[1] = (int)cscreenmenu;
+        regs.r[2] = nmousex-64;
+        regs.r[3] = nmousey;
+        _kernel_swi(Wimp_CreateMenu,&regs,&regs);
+        ncurmenu = regs.r[1];
+        break;
+      case CONFIG_DISPLAY_PALETTE_MENU:
+        /*palette*/
+        /*96+(menuitems*44)*/
+        regs.r[1] = (int)cpalettemenu;
+        regs.r[2] = nmousex-64;
+        regs.r[3] = nmousey;
+        _kernel_swi(Wimp_CreateMenu,&regs,&regs);
+        ncurmenu = regs.r[1];
+        break;
+      case CONFIG_DISPLAY_CANCEL:
+        /*cancel*/
+        setword(b,nwindow);
+        closewindow();
+        break;
+      case CONFIG_DISPLAY_SAVE:
+      case CONFIG_DISPLAY_SET:
+        /*Save, OK*/
+        /*display mode*/
+        cbuffer = readicon(hconfigdisplay,CONFIG_DISPLAY_MODE_EDIT);
+        beebit_displaymode = finddisplaymodebyicon(cbuffer);
+        /*display zoom*/
+        cbuffer = readicon(hconfigdisplay,CONFIG_DISPLAY_ZOOM_EDIT);
+        beebit_displayzoom = DISPLAY_ZOOM_AUTO;
+        for (i=0; i<zoomnumbercount; i++)
+        {
+          if (!displayzoomicons[i])
+            continue;
+
+          if (strcmp(cbuffer,displayzoomicons[i]) == 0)
+          {
+            beebit_displayzoom = DISPLAY_ZOOM_FIRST_IN_TABLE+i;
+            break;
+          }
+        }
+        /*screen update*/
+        cbuffer = readicon(hconfigdisplay,CONFIG_DISPLAY_SCREEN_UPDATE_EDIT);
+        if (strcmp(cbuffer,"Non-interlaced") == 0)
+          beebit_videospeed = VIDEO_SLOW;
+        else
+          beebit_videospeed = VIDEO_FAST;
+        /*palette*/
+        cbuffer = readicon(hconfigdisplay,CONFIG_DISPLAY_PALETTE_EDIT);
+        if (strcmp(cbuffer,"Colour") == 0)
+          beebit_palette = PALETTE_COLOUR;
+        else if (strcmp(cbuffer,"Grey") == 0)
+          beebit_palette = PALETTE_GREY;
+        else if (strcmp(cbuffer,"Green") == 0)
+          beebit_palette = PALETTE_GREEN;
+        else
+          beebit_palette = PALETTE_RGB;
+
+        if (nicon == CONFIG_DISPLAY_SAVE)
+        {
+          /*save*/
+          configsave();
+        }
+        else
+        {
+          /*ok*/
+          if (nbutton == 4)
+          {
+            setword(b,nwindow);
+            closewindow();
+          }
+        }
+        break;
+    }
+  }
   else if (nwindow == hoptions)
   {
     switch (nicon)
@@ -2040,15 +2256,6 @@ void button(void)
         _kernel_swi(Wimp_CreateMenu,&regs,&regs);
         ncurmenu = regs.r[1];
         break;
-      case SCREEN_UPDATE_MENU:
-        /*video speed*/
-        /*96+(menuitems*44)*/
-        regs.r[1] = (int)cscreenmenu;
-        regs.r[2] = nmousex-64;
-        regs.r[3] = nmousey;
-        _kernel_swi(Wimp_CreateMenu,&regs,&regs);
-        ncurmenu = regs.r[1];
-        break;
       case FRAME_RATE_MENU:
         /*frame rate*/
         /*96+(menuitems*44)*/
@@ -2067,37 +2274,19 @@ void button(void)
         _kernel_swi(Wimp_CreateMenu,&regs,&regs);
         ncurmenu = regs.r[1];
         break;
+      case JOYSTICK_EMULATION_MENU:
+        /*joystick emuation*/
+        /*96+(menuitems*44)*/
+        regs.r[1] = (int)cjoystickmenu;
+        regs.r[2] = nmousex-64;
+        regs.r[3] = nmousey;
+        _kernel_swi(Wimp_CreateMenu,&regs,&regs);
+        ncurmenu = regs.r[1];
+        break;
       case MOUSE_EMULATION_MENU:
         /*mouse emuation*/
         /*96+(menuitems*44)*/
         regs.r[1] = (int)cmousemenu;
-        regs.r[2] = nmousex-64;
-        regs.r[3] = nmousey;
-        _kernel_swi(Wimp_CreateMenu,&regs,&regs);
-        ncurmenu = regs.r[1];
-        break;
-      case DISPLAY_MODE_MENU:
-        /*display mode*/
-        /*96+(menuitems*44)*/
-        regs.r[1] = (int)cdisplaymenu;
-        regs.r[2] = nmousex-64;
-        regs.r[3] = nmousey;
-        _kernel_swi(Wimp_CreateMenu,&regs,&regs);
-        ncurmenu = regs.r[1];
-        break;
-      case DISPLAY_ZOOM_MENU:
-        /*display zoom*/
-        /*96+(menuitems*44)*/
-        regs.r[1] = (int)czoommenu;
-        regs.r[2] = nmousex-64;
-        regs.r[3] = nmousey;
-        _kernel_swi(Wimp_CreateMenu,&regs,&regs);
-        ncurmenu = regs.r[1];
-        break;
-      case PALETTE_MENU:
-        /*palette*/
-        /*96+(menuitems*44)*/
-        regs.r[1] = (int)cpalettemenu;
         regs.r[2] = nmousex-64;
         regs.r[3] = nmousey;
         _kernel_swi(Wimp_CreateMenu,&regs,&regs);
@@ -2135,12 +2324,6 @@ void button(void)
           beebit_cpuspeed = CPU_FAST;
         else
           beebit_cpuspeed = CPU_2MHZ;
-        /*screen update*/
-        cbuffer = readicon(hoptions,SCREEN_UPDATE_EDIT);
-        if (strcmp(cbuffer,"Non-interlaced") == 0)
-          beebit_videospeed = VIDEO_SLOW;
-        else
-          beebit_videospeed = VIDEO_FAST;
         /*frame rate*/
         cbuffer = readicon(hoptions,FRAME_RATE_EDIT);
         if (strcmp(cbuffer,"50 fps") == 0)
@@ -2152,41 +2335,17 @@ void button(void)
         /*keyboard layout*/
         cbuffer = readicon(hoptions,KEYBOARD_LAYOUT_EDIT);
         strcpy(beebit_keylayout,cbuffer);
+        /*joystick emulation*/
+        cbuffer = readicon(hoptions,JOYSTICK_EMULATION_EDIT);
+        if (strcmp(cbuffer,"None") == 0)
+          beebit_joystickemulation = JOYSTICK_OFF;
+        else if (strcmp(cbuffer,"Single Joystick") == 0)
+          beebit_joystickemulation = JOYSTICK_SINGLE_JOYSTICK;
+        else if (strcmp(cbuffer,"Dual Joystick") == 0)
+          beebit_joystickemulation = JOYSTICK_DUAL_JOYSTICK;
         /*mouse emulation*/
         cbuffer = readicon(hoptions,MOUSE_EMULATION_EDIT);
-        if (strcmp(cbuffer,"None") == 0)
-          beebit_mouseemulation = MOUSE_OFF;
-        else if (strcmp(cbuffer,"Joystick") == 0)
-          beebit_mouseemulation = MOUSE_JOYSTICK;
-        else if (strcmp(cbuffer,"AMX Mouse") == 0)
-          beebit_mouseemulation = MOUSE_AMXMOUSE;
-        /*display mode*/
-        cbuffer = readicon(hoptions,DISPLAY_MODE_EDIT);
-        beebit_displaymode = finddisplaymodebyicon(cbuffer);
-        /*display zoom*/
-        cbuffer = readicon(hoptions,DISPLAY_ZOOM_EDIT);
-        beebit_displayzoom = DISPLAY_ZOOM_AUTO;
-        for (i=0; i<zoomnumbercount; i++)
-        {
-          if (!displayzoomicons[i])
-            continue;
-
-          if (strcmp(cbuffer,displayzoomicons[i]) == 0)
-          {
-            beebit_displayzoom = DISPLAY_ZOOM_FIRST_IN_TABLE+i;
-            break;
-          }
-        }
-        /*palette*/
-        cbuffer = readicon(hoptions,PALETTE_EDIT);
-        if (strcmp(cbuffer,"Colour") == 0)
-          beebit_palette = PALETTE_COLOUR;
-        else if (strcmp(cbuffer,"Grey") == 0)
-          beebit_palette = PALETTE_GREY;
-        else if (strcmp(cbuffer,"Green") == 0)
-          beebit_palette = PALETTE_GREEN;
-        else
-          beebit_palette = PALETTE_RGB;
+        beebit_mouseemulation = findmouseemulationbyicon(cbuffer);
         /*sound*/
         if (buttonset(hoptions,OPTION_SOUND))
           beebit_sound = TRUE;
@@ -3008,6 +3167,15 @@ void setup(void)
         {
           strcpy(beebit_keylayout,cbuffer+15);
         }
+        else if (strncmp(cbuffer,"JoystickEmulation",17) == 0)
+        {
+          if (strncmp(cbuffer+18,"Single Joystick",15) == 0)
+            beebit_joystickemulation = JOYSTICK_SINGLE_JOYSTICK;
+          else if (strncmp(cbuffer+18,"Dual Joystick",13) == 0)
+            beebit_joystickemulation = JOYSTICK_DUAL_JOYSTICK;
+          else
+            beebit_joystickemulation = JOYSTICK_OFF;
+        }
         else if (strncmp(cbuffer,"MouseEmulation",14) == 0)
         {
           if (strncmp(cbuffer+15,"Joystick",8) == 0)
@@ -3154,6 +3322,12 @@ void setup(void)
   }
   if (beebit_machinetype == -1)
     beebit_machinetype = MACHINE_MODELB;
+  if (beebit_mouseemulation != MOUSE_OFF)
+  {
+    i = getmouseemulationavailability(beebit_joystickemulation);
+    if (!(i & (1<<beebit_mouseemulation)))
+      beebit_mouseemulation = MOUSE_OFF;
+  }
   if (beebit_displayzoom != DISPLAY_ZOOM_AUTO)
   {
     i = getdisplaymodezoomavailability(beebit_displaymode);
@@ -3232,6 +3406,34 @@ void menus(void)
   setword(citem+8,0x7009011);
   strcpy((citem+12),"12.5 fps");
 
+  strcpy(cjoystickitem1,"None");
+  strcpy(cjoystickitem2,"Single Joystick");
+  strcpy(cjoystickitem3,"Dual Joystick");
+
+  strcpy(cjoysticktitle,"Joystick emulation");
+  setword(cjoystickmenu,(int)cjoysticktitle);
+  setword(cjoystickmenu+12,0x00070207);
+  *(cjoystickmenu+16) = 208;
+  *(cjoystickmenu+20) = 44;
+  *(cjoystickmenu+24) = 0;
+  citem = (cjoystickmenu+28);
+  *(citem) = 0;
+  setword(citem+4,-1);
+  setword(citem+8,0x7009111);
+  setword(citem+12,(int)cjoystickitem1);
+  citem = (citem+24);
+  *(citem) = 0;
+  setword(citem+4,-1);
+  setword(citem+8,0x7009111);
+  setword(citem+12,(int)cjoystickitem2);
+  citem = (citem+24);
+  *(citem) = 128;
+  setword(citem+4,-1);
+  setword(citem+8,0x7009111);
+  setword(citem+12,(int)cjoystickitem3);
+  citem = (citem+24);
+  *(cjoystickmenu+29) = 1; /*indirected menu title*/
+
   /*strcpy(cmousemenu,"Mouse emulat");*/
   strcpy(cmousetitle,"Mouse emulation");
   setword(cmousemenu,(int)cmousetitle);
@@ -3240,20 +3442,10 @@ void menus(void)
   *(cmousemenu+20) = 44;
   *(cmousemenu+24) = 0;
   citem = (cmousemenu+28);
-  *(citem) = 0;
-  setword(citem+4,-1);
-  setword(citem+8,0x7009011);
-  strcpy((citem+12),"None");
-  citem = (citem+24);
-  *(citem) = 0;
-  setword(citem+4,-1);
-  setword(citem+8,0x7009011);
-  strcpy((citem+12),"Joystick");
-  citem = (citem+24);
   *(citem) = 128;
   setword(citem+4,-1);
   setword(citem+8,0x7009011);
-  strcpy((citem+12),"AMX Mouse");
+  strcpy((citem+12),"None");
   *(cmousemenu+29) = 1; /*indirected menu title*/
 
   cdisplaymenu = calloc(1,28+(DISPLAY_MODE_FIRST_IN_TABLE+screenmoderecordcount)*24);
@@ -3392,10 +3584,15 @@ void menus(void)
   setword(citem+8,0x7009011);
   strcpy((citem+12),"ROMs");
   citem = (citem+24);
-  *(citem) = 128;
+  *(citem) = 0;
   setword(citem+4,-1);
   setword(citem+8,0x7009011);
   strcpy((citem+12),"Drives");
+  citem = (citem+24);
+  *(citem) = 128;
+  setword(citem+4,-1);
+  setword(citem+8,0x7009011);
+  strcpy((citem+12),"Display");
 
   strcpy(cresetmenu,"Reset");
   setword(cresetmenu+12,0x00070207);
@@ -3490,6 +3687,8 @@ void windows(void)
   hconfigroms = createwin(cname);
   strcpy(cname,"drives");
   hconfigdrives = createwin(cname);
+  strcpy(cname,"display");
+  hconfigdisplay = createwin(cname);
   strcpy(cname,"options");
   hoptions = createwin(cname);
   strcpy(cname,"saveas");
