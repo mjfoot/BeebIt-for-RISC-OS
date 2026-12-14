@@ -1,7 +1,8 @@
-BeebIt : Version 0.79 (04 Jan 2026)
+BeebIt : Version 0.81 (14 Dec 2026)
 ===================================
 Emulator by Michael Foot <mjfoot.nz@gmail.com>.
 Additions by James Lampard.
+Enhancements by Crispian Daniels.
 Sound Emulation by John Kortink.
 
 NOTE
@@ -11,7 +12,7 @@ BeebIt will only work on an Acorn or RISC OS Computer with RISC OS 3.00 or above
 
 As from version 0.25, the layout of the configuration file has changed to accommodate the new Model B+ emulation. Please read the section GETTING STARTED, CONFIGURATION and OPTIONS so you are aware of these changes.
 
-BeebIt needs MDF definitions for MODE 7 and 12 (on Risc PC), MODE 15 [640x256] on Iyonix, MODE 21 [640x512] on the BeagleBoard and 1280x1024 for Raspberry Pi.
+Before version 0.75, BeebIt needed MDF definitions for MODE 7 and 12 (on Risc PC), MODE 15 [640x256] on Iyonix, MODE 21 [640x512] on the BeagleBoard and 1280x1024 for Raspberry Pi. BeebIt now uses software scaling to run in dissimilar modes, at the expense of emulation speed.
 
 Please also read the note about registration below.
 
@@ -243,6 +244,7 @@ Shft  |   Z   X   C   V   B   N   M   .   .   /     Shift        Up
 Ctrl  ShftLk              Space                      Ctrl   Lft Dwn Rgt
 
 The 'Games' layout swaps the 'A' key and the left 'Ctrl' key so that games such as Arcadians can be played more naturally.
+The 'Pi400' layout maps the BBC break key to the Numlock key on the Pi keyboard.
 
 You can define your own keyboard layouts by copying the 'Default' file in the KeyMaps directory inside the BeebIt directory to another filename. Load the new file into an editor that will allow you to change each byte in the file (ie. Zap or StrongEd) and make sure you have override mode on. Each byte in the keymap file corresponds to each location of a key up/down event in RISC OS. The table showing the location for each key is in the RISC OS PRMs under key up/down event 11 (Volume 1: Chapter 11: Events). These locations are then mapped to the corresponding BBC Internal Key number which is shown in the Advanced user Guide for the BBC in Appendix C - Key Values Summary (pages 356-458).
 For example:
@@ -365,4 +367,4 @@ Many thanks to:
 
 * Everyone else who has given feedback or has helped with testing - Thanks.
 
-Helpfile updated (06 Mar 2024)
+Helpfile updated (11 Jun 2026)
