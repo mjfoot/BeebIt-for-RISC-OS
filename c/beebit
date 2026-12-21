@@ -69,6 +69,8 @@ int beebit_machinetype;
 int beebit_cpuspeed;
 int beebit_videospeed;
 int beebit_framerate;
+int beebit_joystickreadcode;
+int beebit_joystickemulation;
 int beebit_mouseemulation;
 int beebit_displaymode;
 int beebit_displayzoom;
@@ -338,6 +340,16 @@ void beebitinit(void)
   beebit_links = 0;
   beebit_videospeed = VIDEO_SLOW;
   beebit_framerate = VIDEO_50FPS;
+
+  /*test availability of Joystick_Read 1*/
+  regs.r[0] = 0x81;
+  regs.r[1] = 0x00;
+  regs.r[2] = 0xFF;
+  _kernel_swi(OS_Byte,&regs,&regs);
+  if (regs.r[1] >= 0xA6)
+    beebit_joystickreadcode = 1;
+  else
+    beebit_joystickreadcode = 0;
 
   beebit_discimage[0][0] = 0x00;
   beebit_discimage[1][0] = 0x00;
